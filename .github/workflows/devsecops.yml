@@ -41,6 +41,38 @@ jobs:
       - name: Build Docker image
         run: docker build -t secureflow-ai:${{ github.sha }} .
 
+      - name: Trivy vulnerability scan
+        run: |
+          docker save secureflow-ai:${{ github.sha }} \
+            -o /tmp/secureflow-image.tar
+
+          docker run --rm \
+            -v /tmp/secureflow-image.tar:/image.tar:ro \
+            -v "${{ github.workspace }}:/reports" \
+            ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image \
+            --input /image.tar \
+            --scanners vuln \
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
+            --format json \
+            --output /reports/trivy-report.json \
+            --exit-code 0 \
+            --timeout 10m
+
+      - name: Display vulnerability summary
+        run: |
+          echo "Vulnerability counts by severity:"
+          jq -r '[.Results[]?.Vulnerabilities[]?] |
+            group_by(.Severity)[] |
+            "\(.[0].Severity): \(length)"' trivy-report.json
+
+          echo "Critical and high severity findings:"
+          jq -r '.Results[]?.Vulnerabilities[]? |
+            select(.Severity == "CRITICAL" or .Severity == "HIGH") |
+            [.VulnerabilityID, .PkgName, .InstalledVersion,
+            (.FixedVersion // "N/A"), .Severity] |
+            @tsv' trivy-report.json
+
       - name: Run container
         run: |
           docker run -d \

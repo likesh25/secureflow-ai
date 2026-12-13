@@ -11,10 +11,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ .
 
-RUN groupadd --system appgroup && \
-    useradd --system --gid appgroup appuser
+RUN groupadd --gid 10001 appgroup && \
+    useradd --uid 10001 --gid 10001 \
+    --no-create-home appuser
 
-USER appuser
+USER 10001:10001
 
 EXPOSE 8000
 

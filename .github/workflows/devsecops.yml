@@ -20,6 +20,17 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Gitleaks secret scan
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+            git /repo \
+            --redact=100 \
+            --exit-code 1 \
+            --no-banner
 
       - name: Build Docker image
         run: docker build -t secureflow-ai:${{ github.sha }} .

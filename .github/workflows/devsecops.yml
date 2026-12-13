@@ -33,11 +33,24 @@ jobs:
 
       - name: Test health endpoint
         run: |
-          curl --fail --silent --show-error \
-            --retry 10 --retry-connrefused \
-            --retry-delay 2 --max-time 5 \
-            http://localhost:8080/health
+          echo "Waiting for application to start..."
 
+          for i in $(seq 1 30); do
+            if curl --fail --silent --show-error \
+              --max-time 5 \
+              http://localhost:8080/health; then
+              echo ""
+              echo "Application is healthy!"
+              exit 0
+            fi
+
+            echo "Attempt $i/30 - waiting..."
+            sleep 2
+          done
+
+          echo "Application failed to become healthy."
+          docker logs secureflow-test
+          exit 1
       - name: Test application endpoint
         run: curl --fail --max-time 10 http://localhost:8080/
 

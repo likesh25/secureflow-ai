@@ -78,6 +78,9 @@ jobs:
           GEMINI_API_KEY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.GEMINI_API_KEY || '' }}
         run: python3 scripts/ai_report.py
 
+      - name: Enforce security gate
+        run: python3 scripts/security_gate.py
+
       - name: Run container
         run: |
           docker run -d \

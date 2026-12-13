@@ -73,6 +73,11 @@ jobs:
             (.FixedVersion // "N/A"), .Severity] |
             @tsv' trivy-report.json
 
+      - name: Generate AI security report
+        env:
+          GEMINI_API_KEY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.GEMINI_API_KEY || '' }}
+        run: python3 scripts/ai_report.py
+
       - name: Run container
         run: |
           docker run -d \

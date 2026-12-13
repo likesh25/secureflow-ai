@@ -8,3 +8,4 @@ venv/
 *.key
 .pytest_cache/
 trivy-report.json
+ai-security-report.md
